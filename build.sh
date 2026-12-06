@@ -17,7 +17,7 @@ mkdir -p "$STAGE/extension" dist
 cp package.json README.md "$STAGE/extension/"
 cp -R src images "$STAGE/extension/"
 
-cat > "$STAGE/[Content_Types].xml" <<'EOF'
+cat >"$STAGE/[Content_Types].xml" <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension=".json" ContentType="application/json"/>
@@ -28,7 +28,7 @@ cat > "$STAGE/[Content_Types].xml" <<'EOF'
 </Types>
 EOF
 
-cat > "$STAGE/extension.vsixmanifest" <<EOF
+cat >"$STAGE/extension.vsixmanifest" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
