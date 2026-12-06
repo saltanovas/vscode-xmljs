@@ -55,7 +55,7 @@ The `.xmljs/` folder is kept out of git through `.git/info/exclude`. Don't add i
 ## Settings
 
 | Setting | Default | What it does |
-|---|---|---|
+|---------|---------|--------------|
 | `xmljs.enabled` | `true` | Turns the extension on or off |
 | `xmljs.include` | `**/*.{xml,xmljs}` | Files to look at |
 | `xmljs.tags` | `["script","code"]` | Elements that hold JavaScript |
@@ -86,15 +86,15 @@ The `.xmljs/` folder is kept out of git through `.git/info/exclude`. Don't add i
 ## Contributing
 
 ```sh
-npm test          # run the tests
+npm test     # run the tests
 ./build.sh   # build dist/xmljs-<version>.vsix
 ./install.sh # build and install it into VS Code
 ```
 
 | Path | What it holds |
-|---|---|
+|------|---------------|
 | `src/extension.js` | Activation and wiring: commands, events, settings |
-| `src/commands.js` | Show generated JS, Show Tracked Files, Show log |
+| `src/commands.js`     | Show generated JS, Show Tracked Files, Show log |
 | `src/detection/` | Which files are XMLJS |
 | `src/core/` | Text logic without VS Code: finding scripts, the generated JS, mapping edits back, indentation, guide columns |
 | `src/tracking/` | Generated files and the two-way sync |
