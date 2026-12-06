@@ -104,13 +104,3 @@ npm test          # run the tests
 | `src/git/` | Keeping `.xmljs/` out of git |
 | `src/integrations.js` | Optional extensions XMLJS works with |
 | `src/constants.js`, `settings.js`, `log.js`, `vscodeUtil.js` | Names and timings, settings, the log, small VS Code helpers |
-
-## Changelog
-
-### 1.0.0
-
-- Formatting of XML and embedded JavaScript in one go
-- Indent guides and Tab at each language's own width
-- Code analysis with SonarQube for IDE, shown on the XML
-- Two-way editing through the generated JavaScript file
-- `.xmljs` files, and detection of JavaScript in `.xml` files
