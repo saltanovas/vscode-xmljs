@@ -1,0 +1,196 @@
+{
+  "name": "xmljs",
+  "displayName": "XMLJS Language Support",
+  "description": "Language support for JavaScript embedded in XML: formatting, indent guides and code analysis. For .xmljs files and XML files with scripts.",
+  "version": "1.0.0",
+  "publisher": "local",
+  "license": "UNLICENSED",
+  "icon": "images/icon.png",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Formatters"
+  ],
+  "main": "./src/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onLanguage:xml",
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "xml",
+        "extensions": [
+          ".xmljs"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "xmljs.showGeneratedJs",
+        "title": "Show generated JS (SonarQube view)",
+        "category": "XMLJS"
+      },
+      {
+        "command": "xmljs.showLog",
+        "title": "Show log",
+        "category": "XMLJS"
+      },
+      {
+        "command": "xmljs.showTrackedFiles",
+        "title": "Show Tracked Files",
+        "category": "XMLJS"
+      },
+      {
+        "command": "xmljs.formatEmbeddedJs",
+        "title": "Format Embedded JavaScript",
+        "category": "XMLJS"
+      },
+      {
+        "command": "xmljs.formatDocument",
+        "title": "Format XML and Embedded JavaScript",
+        "category": "XMLJS"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "xmljs.showGeneratedJs",
+          "when": "xmljs.isXmlJs",
+          "group": "navigation@90"
+        },
+        {
+          "command": "xmljs.formatDocument",
+          "when": "xmljs.isXmlJs",
+          "group": "1_modification@99"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "XMLJS Language Support",
+      "properties": {
+        "xmljs.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Turns the extension on or off. When off, every XML file is plain XML."
+        },
+        "xmljs.include": {
+          "type": "string",
+          "default": "**/*.{xml,xmljs}",
+          "markdownDescription": "Files the extension looks at. Of these, `.xmljs` files and XML files with JavaScript in CDATA get its features."
+        },
+        "xmljs.tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "script",
+            "code"
+          ],
+          "markdownDescription": "Elements that hold JavaScript in a CDATA block."
+        },
+        "xmljs.diagnosticSources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "sonarqube",
+            "sonarlint"
+          ],
+          "markdownDescription": "Which analyzer problems to show on the XML, matched by their source name. Leave empty to show all."
+        },
+        "xmljs.manageGitExclude": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Keeps the generated `.xmljs/` folder out of git through `.git/info/exclude`. SonarQube still analyzes it."
+        },
+        "xmljs.looseFiles": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Also works on XML opened outside a folder. SonarQube then uses its local rules."
+        },
+        "xmljs.syncBack": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Copies changes in the generated JavaScript back into the XML. The XML markup is never touched."
+        },
+        "xmljs.formatKey": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "The format key formats the XML with your XML formatter, then the scripts with your JavaScript formatter. Turn off to get VS Code's plain Format Document."
+        },
+        "xmljs.formatIndentJs": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Indents formatted JavaScript one level under its tag."
+        },
+        "xmljs.guides": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Draws indent guides at the XML width for markup and the JavaScript width inside scripts. Widths come from your `[xml]` and `[javascript]` tab size."
+        },
+        "xmljs.guidesHighlightActive": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Highlights the guide of the block the cursor is in."
+        },
+        "xmljs.jsIndentInCdata": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Tab and Backspace move by the JavaScript width inside scripts, and by the XML width elsewhere. Only for files indented with spaces."
+        },
+        "xmljs.guidesXmlInJs": {
+          "type": "string",
+          "enum": [
+            "outer",
+            "all",
+            "none"
+          ],
+          "default": "outer",
+          "enumDescriptions": [
+            "All except the guide of the element holding the script, such as `<script>`.",
+            "All of them.",
+            "None: only the JavaScript guides."
+          ],
+          "markdownDescription": "Which XML guides continue inside scripts."
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "xmljs.formatDocument",
+        "key": "shift+alt+f",
+        "mac": "shift+alt+f",
+        "linux": "ctrl+shift+i",
+        "when": "editorTextFocus && !editorReadonly && config.xmljs.formatKey && xmljs.isXmlJs"
+      },
+      {
+        "command": "xmljs.formatDocument",
+        "key": "ctrl+k ctrl+f",
+        "mac": "cmd+k cmd+f",
+        "when": "editorTextFocus && !editorReadonly && config.xmljs.formatKey && xmljs.isXmlJs && editorHasSelection"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node test/run-all.js",
+    "build": "./build-vsix.sh",
+    "install:vscode": "./install-vsix.sh"
+  },
+  "keywords": [
+    "xmljs",
+    "xml",
+    "javascript",
+    "cdata",
+    "sonarqube",
+    "prettier"
+  ]
+}
