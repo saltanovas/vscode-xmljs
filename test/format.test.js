@@ -60,13 +60,15 @@ fake.fastTimings();
       '            go(a);',
       '        }',
       '    ]]></code>',
-      '    <code><![CDATA[stop(1);]]></code>',
+      '    <code><![CDATA[',
+      '        stop(1);',
+      '    ]]></code>',
       '</script>',
       '',
     ].join('\n')
   );
   assert.deepStrictEqual(state.formatCalls, [], 'Prettier called directly, no editor');
-  console.log('  ok  Prettier formats each block: blank lines at the edges gone, blank line between statements kept, same-line block stays on its line');
+  console.log('  ok  Prettier formats each block: blank lines at the edges gone, blank line between statements kept, a one-line block gets lines of its own');
 
   const once = xml.text;
   await state.commands['xmljs.formatEmbeddedJs']();
@@ -111,6 +113,18 @@ fake.fastTimings();
   const sel = ed.selection;
   assert.strictEqual(g.text.slice(g.offsetAt(sel.start), g.offsetAt(sel.end)), 'go( a )', 'same code selected in the generated JS');
   console.log('  ok  "open in generated JS" selects the same code');
+
+  // xmljs.formatCodeOnOwnLines off: a one-line block stays on its line.
+  state.settings.formatCodeOnOwnLines = false;
+  xml.text = xml.text.replace(/<code><!\[CDATA\[\n\s*stop\(2\);\n\s*\]\]><\/code>/, '<code><![CDATA[stop( 3 )]]></code>');
+  ev.change.fire({ document: xml, contentChanges: [{}] });
+  await sleep(80);
+  vscode.window.activeTextEditor = { document: xml, viewColumn: 1, selection: { isEmpty: true }, options: { tabSize: 4, insertSpaces: true } };
+  await state.commands['xmljs.formatEmbeddedJs']();
+  await sleep(80);
+  assert.ok(xml.text.includes('    <code><![CDATA[stop(3);]]></code>'), 'formatted on its line: ' + xml.text);
+  delete state.settings.formatCodeOnOwnLines;
+  console.log('  ok  with xmljs.formatCodeOnOwnLines off, a one-line block stays on its line');
 
   await ext.deactivate();
   fs.rmSync(root, { recursive: true, force: true });

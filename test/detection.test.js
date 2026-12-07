@@ -74,16 +74,14 @@ console.log('  ok  rules: .xmljs always, XML with JavaScript in CDATA, else plai
   assert.strictEqual(state.context['xmljs.isXmlJs'], false);
   console.log('  ok  detection follows edits (with a grace period before stopping)');
 
-  // Without SonarQube for IDE: nothing is generated; installing it starts analysis.
+  // Without SonarQube for IDE: the generated file is still made (IntelliSense uses it).
   const lonePath = write('lone.xmljs', withJs);
   state.noSonarQube = true;
   await open(lonePath);
-  assert.ok(!trackedPaths().includes(lonePath), 'no generated file without SonarQube');
-  assert.strictEqual(state.context['xmljs.isXmlJs'], true, 'still XMLJS: formatting and guides work');
+  assert.ok(trackedPaths().includes(lonePath), 'generated file without SonarQube too');
+  assert.strictEqual(state.context['xmljs.isXmlJs'], true);
   state.noSonarQube = false;
-  await ext._internal.reconcile();
-  assert.ok(trackedPaths().includes(lonePath), 'analysis starts once SonarQube is installed');
-  console.log('  ok  SonarQube for IDE is optional');
+  console.log('  ok  SonarQube for IDE is optional: the generated file is made either way');
 
   await ext.deactivate();
   fs.rmSync(root, { recursive: true, force: true });

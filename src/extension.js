@@ -15,6 +15,7 @@
  *   diagnostics/   issues from the generated JS shown on the XML
  *   formatting/    Option+Shift+F: XML formatter + JavaScript formatter
  *   editor/        indent guides, the cursor-dependent tab size, JavaScript highlighting
+ *   intellisense/  completion, hover, go to definition, ... answered on the generated JS
  *   git/           keeping generated files out of git
  */
 
@@ -31,6 +32,7 @@ const { formatXmlAndJs, formatEmbeddedJsOnly } = require('./formatting/formatCom
 const { initIndentGuides, scheduleGuidesUpdate } = require('./editor/indentGuides');
 const { clearLayouts } = require('./editor/xmlLayout');
 const { initHighlighting, onHighlightingSettingsChanged } = require('./editor/highlighting');
+const { registerIntellisense } = require('./intellisense/providers');
 const { ensureGitExclude } = require('./git/gitExclude');
 const { hasSonarQube } = require('./integrations');
 const { showGeneratedJs, showTrackedFiles, showLog, extensionVersion } = require('./commands');
@@ -101,8 +103,6 @@ function registerEvents() {
     vscode.workspace.onDidCloseTextDocument((doc) => tracker.onDocumentClosed(doc)),
     vscode.languages.onDidChangeDiagnostics(onDiagnosticsChanged),
     vscode.workspace.onDidChangeConfiguration(onSettingsChanged),
-    // SonarQube for IDE installed or removed: start or stop analysis.
-    vscode.extensions.onDidChange(reconcile),
   ];
 }
 
@@ -116,7 +116,7 @@ async function activate(context) {
   initLog(output);
   initDiagnostics(diagnostics);
   initGeneratedFiles(context.globalStorageUri);
-  context.subscriptions.push(output, diagnostics, initIndentGuides(context), ...registerCommands(), ...registerEvents());
+  context.subscriptions.push(output, diagnostics, initIndentGuides(context), ...registerCommands(), ...registerEvents(), ...registerIntellisense());
 
   log(`Activated (v${extensionVersion()})`);
   logIntegrations();

@@ -33,7 +33,22 @@ class FileSystemError extends Error { constructor(msg, code) { super(msg); this.
 class TabInputText { constructor(uri) { this.uri = uri; } }
 class TabInputTextDiff { constructor(o, m) { this.original = o; this.modified = m; } }
 class TextEdit { constructor(range, newText) { this.range = range; this.newText = newText; } static replace(r, t) { return new TextEdit(r, t); } }
-class WorkspaceEdit { constructor() { this.edits = []; } replace(uri, range, text) { this.edits.push({ uri, range, text }); } }
+class WorkspaceEdit {
+  constructor() { this.edits = []; }
+  replace(uri, range, text) { this.edits.push({ uri, range, text }); }
+  entries() {
+    const byUri = new Map();
+    for (const e of this.edits) {
+      if (!byUri.has(e.uri.fsPath)) byUri.set(e.uri.fsPath, [e.uri, []]);
+      byUri.get(e.uri.fsPath)[1].push({ range: e.range, newText: e.text });
+    }
+    return [...byUri.values()];
+  }
+}
+class CompletionItem { constructor(label, kind) { this.label = label; this.kind = kind; } }
+class CompletionList { constructor(items, isIncomplete) { this.items = items; this.isIncomplete = isIncomplete; } }
+class Hover { constructor(contents, range) { this.contents = Array.isArray(contents) ? contents : [contents]; this.range = range; } }
+class DocumentHighlight { constructor(range, kind) { this.range = range; this.kind = kind; } }
 
 class TextDocument {
   constructor(uri, text) {
@@ -83,7 +98,7 @@ function findDoc(uri) { return state.docs.find((d) => d.uri.fsPath === uri.fsPat
 const collections = [];
 const vscode = {
   Uri, Position, Range, Diagnostic, DiagnosticRelatedInformation, Location, CodeAction, FileSystemError,
-  TabInputText, TabInputTextDiff, WorkspaceEdit, TextEdit,
+  TabInputText, TabInputTextDiff, WorkspaceEdit, TextEdit, CompletionItem, CompletionList, Hover, DocumentHighlight,
   CodeActionKind: { QuickFix: 'quickfix' },
   DecorationRangeBehavior: { ClosedClosed: 1 },
   ConfigurationTarget: { Global: 1, Workspace: 2, WorkspaceFolder: 3 },
@@ -196,6 +211,15 @@ const vscode = {
     registerCodeActionsProvider: (sel, provider) => { state.codeActions = provider; return { dispose() {} }; },
     registerDocumentFormattingEditProvider: (sel, p) => { state.xmlFormatter = p; return { dispose() {} }; },
     registerDocumentRangeFormattingEditProvider: (sel, p) => { state.xmlRangeFormatter = p; return { dispose() {} }; },
+    // IntelliSense providers: state.providers.completion, .hover, ...
+    registerCompletionItemProvider: (sel, p) => { (state.providers ||= {}).completion = p; return { dispose() {} }; },
+    registerHoverProvider: (sel, p) => { (state.providers ||= {}).hover = p; return { dispose() {} }; },
+    registerSignatureHelpProvider: (sel, p) => { (state.providers ||= {}).signatureHelp = p; return { dispose() {} }; },
+    registerDefinitionProvider: (sel, p) => { (state.providers ||= {}).definition = p; return { dispose() {} }; },
+    registerTypeDefinitionProvider: (sel, p) => { (state.providers ||= {}).typeDefinition = p; return { dispose() {} }; },
+    registerReferenceProvider: (sel, p) => { (state.providers ||= {}).references = p; return { dispose() {} }; },
+    registerDocumentHighlightProvider: (sel, p) => { (state.providers ||= {}).highlights = p; return { dispose() {} }; },
+    registerRenameProvider: (sel, p) => { (state.providers ||= {}).rename = p; return { dispose() {} }; },
   },
   commands: {
     registerCommand: (id, fn) => { (state.commands ||= {})[id] = fn; return { dispose() {} }; },

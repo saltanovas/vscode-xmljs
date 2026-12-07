@@ -1,10 +1,10 @@
 'use strict';
 
 /**
- * Which XML files are tracked: while SonarQube for IDE is installed, every XMLJS document
- * open in a tab (see detection/) gets a generated JS file for it to analyze. Commands
- * (Show generated JS, formatting with a non-Prettier formatter) also create one on demand.
- * When the tab closes, or the file stops being XMLJS, the generated file is retired.
+ * Which XML files are tracked: every XMLJS document open in a tab (see detection/) gets a
+ * generated JS file, which SonarQube for IDE analyzes and IntelliSense answers from.
+ * Commands (Show generated JS, formatting) also create one on demand. When the tab
+ * closes, or the file stops being XMLJS, the generated file is retired.
  */
 
 const vscode = require('vscode');
@@ -17,7 +17,6 @@ const { newVersionTag, generatedUriFor, replaceAndSave, deleteGeneratedFile, ope
 const { syncXmlToJs } = require('./sync');
 const { clearIssuesOnXml } = require('../diagnostics/diagnosticsBridge');
 const { ensureGitExclude, checkGitIgnoreOf } = require('../git/gitExclude');
-const { hasSonarQube } = require('../integrations');
 const { isXmlJsDocument, detectionOf } = require('../detection/xmlJsDocuments');
 
 function isCandidate(doc) {
@@ -115,9 +114,8 @@ function enqueue(task) {
 function reconcileWithTabs() {
   return enqueue(async () => {
     const inTabs = tabKeys();
-    const analyze = hasSonarQube();
     for (const doc of vscode.workspace.textDocuments) {
-      if (!analyze) break;
+      if (!setting('enabled')) break;
       if (inTabs.has(uriKey(doc.uri)) && !registry.trackedForXml(doc.uri) && isCandidate(doc)) await startTracking(doc);
     }
     for (const t of registry.allTracked()) {

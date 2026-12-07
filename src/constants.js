@@ -18,6 +18,16 @@ const COMMANDS = {
 /** VS Code's own commands. */
 const VSCODE_COMMANDS = {
   reloadWindow: 'workbench.action.reloadWindow',
+  // Ask the language support of a document (here: JavaScript, on the generated file).
+  completion: 'vscode.executeCompletionItemProvider',
+  hover: 'vscode.executeHoverProvider',
+  signatureHelp: 'vscode.executeSignatureHelpProvider',
+  definition: 'vscode.executeDefinitionProvider',
+  typeDefinition: 'vscode.executeTypeDefinitionProvider',
+  references: 'vscode.executeReferenceProvider',
+  documentHighlights: 'vscode.executeDocumentHighlights',
+  prepareRename: 'vscode.prepareRename',
+  rename: 'vscode.executeDocumentRenameProvider',
 };
 
 /** Other extensions this one works with. */
