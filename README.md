@@ -69,6 +69,7 @@ Highlighting comes from a grammar that VS Code loads once per window. When you c
 | `xmljs.manageGitExclude` | `true` | Keeps `.xmljs/` out of git |
 | `xmljs.syncBack` | `true` | Copies changes in the generated file back to the XML |
 | `xmljs.formatKey` | `true` | Format Document formats both XML and JavaScript |
+| `xmljs.formatCodeOnOwnLines` | `true` | Formatting puts the JavaScript on its own lines, never on the `<![CDATA[` line |
 | `xmljs.formatIndentJs` | `true` | Indents formatted JavaScript under its tag |
 | `xmljs.guides` | `true` | Draws the indent guides |
 | `xmljs.guidesHighlightActive` | `true` | Highlights the guide of the current block |
@@ -77,7 +78,7 @@ Highlighting comes from a grammar that VS Code loads once per window. When you c
 
 ## Roadmap
 
-- [ ] IntelliSense and Copilot for embedded JavaScript
+- [ ] IntelliSense for embedded JavaScript
 - [ ] Analyze each script block on its own, instead of all blocks of a file together
 - [ ] Show each issue once in the Problems panel, not also on the generated file
 - [ ] SonarQube rule descriptions and quick fixes on the XML, not only in the generated file

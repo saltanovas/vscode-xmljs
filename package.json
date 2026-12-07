@@ -144,6 +144,11 @@
           "default": true,
           "markdownDescription": "The format key formats the XML with your XML formatter, then the scripts with your JavaScript formatter. Turn off to get VS Code's plain Format Document."
         },
+        "xmljs.formatCodeOnOwnLines": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Formatting puts the JavaScript on lines of its own, so it never shares a line with `<![CDATA[` or `]]>`."
+        },
         "xmljs.formatIndentJs": {
           "type": "boolean",
           "default": true,

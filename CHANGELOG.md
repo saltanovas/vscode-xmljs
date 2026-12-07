@@ -6,6 +6,7 @@
 
 - JavaScript syntax highlighting inside CDATA, with comment toggling, bracket matching and auto-indent as in a `.js` file
 - `xmljs.highlighting` setting to turn the highlighting off
+- Formatting places embedded JavaScript on separate lines from the enclosing CDATA tags: `<script><![CDATA[a();]]></script>` becomes three lines (`xmljs.formatCodeOnOwnLines`)
 
 ## 1.0.0 - 2026-12-07
 

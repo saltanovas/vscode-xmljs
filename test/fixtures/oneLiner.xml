@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<script name="Samples.OneLiner">
+  <label>SonarQubeCheck</label>
+  <metaVersion>1</metaVersion>
+  <parameterList>
+    <parameter name="basketId" type="in">
+      <mandatory>true</mandatory>
+      <type>string</type>
+    </parameter>
+  </parameterList>
+  <script><![CDATA[return JSON.stringify({ value: 'SUCCESS' });]]></script>
+</script>

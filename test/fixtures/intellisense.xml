@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Manual check: which editor features reach the JavaScript inside CDATA.
+  Try each "try" line here, then the same in XMLJS: Show generated JS.
+  Today they work in the generated JS file and not here (except Copilot).
+-->
+<script name="Samples.IntelliSense">
+  <label>IntelliSense</label>
+  <script><![CDATA[
+    function addTax(amount, rate) {
+      return amount * (1 + rate);
+    }
+
+    var order = { id: 7, items: ['apple', 'pear'], total: 100 };
+
+    // try: type "order." below: completion list with id, items, total
+    order.
+
+    // try: type "(" after addTax: signature help shows (amount, rate)
+    addTax
+
+    // try: hover "stringify": its documentation
+    // try: Cmd+click "addTax": go to its definition
+    // try: F2 on "order": rename every use
+    var json = JSON.stringify(addTax(order.total, 0.21));
+
+    // try: type "order.items.ma": array methods (map, ...)
+
+    // Copilot: put the cursor on the empty line below the comment and wait
+    // count the items in the order whose name starts with "a"
+
+    return json;
+  ]]></script>
+</script>

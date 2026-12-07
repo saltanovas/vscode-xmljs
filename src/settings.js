@@ -16,6 +16,7 @@ const DEFAULTS = {
   manageGitExclude: true,
   diagnosticSources: ['sonarqube', 'sonarlint'],
   syncBack: true,
+  formatCodeOnOwnLines: true,
   formatIndentJs: true,
   guides: true,
   guidesHighlightActive: true,

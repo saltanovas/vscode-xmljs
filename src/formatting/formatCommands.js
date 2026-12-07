@@ -4,8 +4,9 @@
  * Formatting XML with embedded JS (Option+Shift+F in XML files):
  *   1. the XML with your XML formatter (VS Code's Format Document);
  *   2. the code of each CDATA block with your JavaScript formatter;
- *   3. the code indented one level under its tag (`xmljs.formatIndentJs`).
- * Only the code of the blocks changes in steps 2 and 3, as one edit.
+ *   3. the code on lines of its own, never on the `<![CDATA[` line (`xmljs.formatCodeOnOwnLines`);
+ *   4. the code indented one level under its tag (`xmljs.formatIndentJs`).
+ * Only the code of the blocks changes in steps 2 to 4, as one edit.
  */
 
 const vscode = require('vscode');
@@ -16,7 +17,7 @@ const { displayPath, applyOffsetEditsToDocument } = require('../vscodeUtil');
 const { lineBreakOf, findCdataBlocks } = require('../core/cdata');
 const { buildGeneratedJs, generatedOffsetOf } = require('../core/generatedJs');
 const { jsEditsToXml } = require('../core/jsToXml');
-const { indentCodeUnderTags } = require('../core/indent');
+const { codeOnOwnLines, indentCodeUnderTags } = require('../core/indent');
 const { blockEdits } = require('../core/textEdits');
 const { usesPrettierFor, formatWithPrettier } = require('./prettier');
 const { formatInGeneratedJsEditor } = require('./editorFormatter');
@@ -103,6 +104,7 @@ async function formatEmbeddedJs(editor, selection) {
   if (!formatted.via) return null; // nothing selected inside the code
 
   let result = formatted.xml;
+  if (setting('formatCodeOnOwnLines')) result = codeOnOwnLines(result, tags);
   if (setting('formatIndentJs')) {
     const unit = (editor.options || {}).insertSpaces === false ? '\t' : ' '.repeat(indentWidths(xmlDoc.uri).xml);
     result = indentCodeUnderTags(result, tags, unit);

@@ -8,7 +8,7 @@ const generatedText = (xml, tags) => { const g = buildGeneratedJs(xml, tags); re
 const { jsEditsToXml, xmlOffsetOf } = require('../src/core/jsToXml');
 const { applyOffsetEdits } = require('../src/core/textEdits');
 const { diffText } = require('../src/core/diff');
-const { indentCodeUnderTags, linesStartingInTemplate } = require('../src/core/indent');
+const { codeOnOwnLines, indentCodeUnderTags, linesStartingInTemplate } = require('../src/core/indent');
 const { vscodeWhitespaceSave } = require('./fake-vscode');
 
 let passed = 0;
@@ -194,6 +194,26 @@ test('formatting pipeline: Prettier-like output + indent leaves no blank edge li
   const r = jsEditsToXml(xml, undefined, 'a(1);\n');
   const out = indentCodeUnderTags(r.newXml, undefined, '    ');
   assert.strictEqual(out, '<s>\n    <code><![CDATA[\n        a(1);\n    ]]></code>\n</s>');
+});
+
+test('codeOnOwnLines + indentCodeUnderTags: a one-liner gets lines of its own', () => {
+  const xml = '<script name="s">\n  <label>x</label>\n  <script><![CDATA[return JSON.stringify({ value: \'SUCCESS\' });]]></script>\n</script>\n';
+  const own = codeOnOwnLines(xml);
+  assert.strictEqual(own, '<script name="s">\n  <label>x</label>\n  <script><![CDATA[\nreturn JSON.stringify({ value: \'SUCCESS\' });\n  ]]></script>\n</script>\n');
+  assert.strictEqual(
+    indentCodeUnderTags(own, undefined, '  '),
+    '<script name="s">\n  <label>x</label>\n  <script><![CDATA[\n    return JSON.stringify({ value: \'SUCCESS\' });\n  ]]></script>\n</script>\n'
+  );
+  assert.strictEqual(codeOnOwnLines(own), own, 'idempotent');
+});
+
+test('codeOnOwnLines: only the missing line break is added; spaces at the edges dropped; CRLF kept', () => {
+  assert.strictEqual(codeOnOwnLines('<s><code><![CDATA[  a();\n  b();\n]]></code></s>'), '<s><code><![CDATA[\na();\n  b();\n]]></code></s>');
+  assert.strictEqual(codeOnOwnLines('  <code><![CDATA[\n  a();  ]]></code>'), '  <code><![CDATA[\n  a();\n  ]]></code>');
+  assert.strictEqual(codeOnOwnLines('<s>\r\n  <code><![CDATA[a();]]></code>\r\n</s>'), '<s>\r\n  <code><![CDATA[\r\na();\r\n  ]]></code>\r\n</s>');
+  const blank = '<s><code><![CDATA[   ]]></code><label><![CDATA[a();]]></label></s>';
+  assert.strictEqual(codeOnOwnLines(blank), blank, 'whitespace-only blocks and other tags untouched');
+  assert.strictEqual(codeOnOwnLines('<js><![CDATA[a();]]></js>', ['js']), '<js><![CDATA[\na();\n]]></js>', 'configured tags');
 });
 
 console.log(`mapping: ${passed} passed`);

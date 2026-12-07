@@ -1,10 +1,42 @@
 'use strict';
 
 /**
- * Indenting embedded JS under its XML tag after formatting. Pure: no VS Code dependency.
+ * Layout of embedded JS after formatting: code on lines of its own, indented under its
+ * XML tag. Pure: no VS Code dependency.
  */
 
-const { findCdataBlocks } = require('./cdata');
+const { findCdataBlocks, lineBreakOf } = require('./cdata');
+
+/** Indentation of the line that holds `offset`. */
+function lineIndentAt(xml, offset) {
+  const lineStart = Math.max(xml.lastIndexOf('\n', offset - 1), xml.lastIndexOf('\r', offset - 1)) + 1;
+  return /^[ \t]*/.exec(xml.slice(lineStart, offset))[0];
+}
+
+/**
+ * Puts the code of every block on lines of its own: a line break after `<![CDATA[` and
+ * before `]]>`, which goes at the indentation of the `<![CDATA[` line:
+ *
+ *   <script><![CDATA[return 1;]]></script>   ->   <script><![CDATA[
+ *                                                 return 1;
+ *                                                 ]]></script>
+ *
+ * indentCodeUnderTags then indents the code. Blocks with only whitespace are left alone.
+ */
+function codeOnOwnLines(xml, tags) {
+  const lineBreak = lineBreakOf(xml);
+  const blocks = findCdataBlocks(xml, tags);
+  let out = xml;
+  for (let bi = blocks.length - 1; bi >= 0; bi--) {
+    const b = blocks[bi];
+    let content = xml.slice(b.start, b.end);
+    if (!/\S/.test(content)) continue;
+    if (!/^[ \t]*(\r\n|\n|\r)/.test(content)) content = lineBreak + content.replace(/^[ \t]+/, '');
+    if (!/(\r\n|\n|\r)[ \t]*$/.test(content)) content = content.replace(/[ \t]+$/, '') + lineBreak + lineIndentAt(xml, b.start);
+    out = out.slice(0, b.start) + content + out.slice(b.end);
+  }
+  return out;
+}
 
 /**
  * For each line of JS, whether it starts inside a template literal (`...`), where
@@ -66,8 +98,7 @@ function indentCodeUnderTags(xml, tags, unit) {
     const b = blocks[bi];
     const content = xml.slice(b.start, b.end);
     if (!/^[ \t]*(\r\n|\n|\r)/.test(content)) continue; // code starts on the CDATA line
-    const lineStart = Math.max(xml.lastIndexOf('\n', b.start - 1), xml.lastIndexOf('\r', b.start - 1)) + 1;
-    const base = /^[ \t]*/.exec(xml.slice(lineStart, b.start))[0];
+    const base = lineIndentAt(xml, b.start);
     const parts = content.split(/(\r\n|\n|\r)/); // [first, eol, line, eol, line, ...]
     const lines = [];
     for (let i = 2; i < parts.length; i += 2) lines.push(parts[i]);
@@ -92,4 +123,4 @@ function indentCodeUnderTags(xml, tags, unit) {
   return out;
 }
 
-module.exports = { linesStartingInTemplate, indentCodeUnderTags };
+module.exports = { linesStartingInTemplate, codeOnOwnLines, indentCodeUnderTags };
