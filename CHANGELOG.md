@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 - 2026-12-07
+
+### Added
+
+- JavaScript syntax highlighting inside CDATA, with comment toggling, bracket matching and auto-indent as in a `.js` file
+- `xmljs.highlighting` setting to turn the highlighting off
+
 ## 1.0.0 - 2026-12-07
 
 ### Added

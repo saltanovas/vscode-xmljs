@@ -17,6 +17,11 @@ function escapeRegExp(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+/** The configured tags, or the defaults when none are configured. */
+function cdataTags(tags) {
+  return tags && tags.length ? tags : DEFAULT_CDATA_TAGS;
+}
+
 /**
  * Finds `<tag ...><![CDATA[ JS ]]></tag>` blocks. Only a CDATA that is the direct, sole
  * content of one of the tags counts, so a wrapper like `<script name="..."><label>…` is
@@ -24,7 +29,7 @@ function escapeRegExp(s) {
  * @returns {{start:number, end:number, tag:string}[]} offsets of the text inside each CDATA
  */
 function findCdataBlocks(xml, tags = DEFAULT_CDATA_TAGS) {
-  const names = (tags && tags.length ? tags : DEFAULT_CDATA_TAGS).map(escapeRegExp).join('|');
+  const names = cdataTags(tags).map(escapeRegExp).join('|');
   const re = new RegExp(`<(${names})\\b[^>]*>\\s*<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>\\s*</\\1\\s*>`, 'g');
   const blocks = [];
   let m;
@@ -72,4 +77,4 @@ function lineBreakOf(text) {
   return /\r\n/.test(text) ? '\r\n' : '\n';
 }
 
-module.exports = { DEFAULT_CDATA_TAGS, findCdataBlocks, codeRange, commonIndent, lineBreakOf };
+module.exports = { DEFAULT_CDATA_TAGS, escapeRegExp, cdataTags, findCdataBlocks, codeRange, commonIndent, lineBreakOf };

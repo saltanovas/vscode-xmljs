@@ -15,6 +15,11 @@ const COMMANDS = {
   formatDocument: 'xmljs.formatDocument',
 };
 
+/** VS Code's own commands. */
+const VSCODE_COMMANDS = {
+  reloadWindow: 'workbench.action.reloadWindow',
+};
+
 /** Other extensions this one works with. */
 const EXTENSIONS = {
   self: 'local.xmljs',
@@ -78,6 +83,7 @@ const GUIDES = {
 const MESSAGES = {
   notCovered: 'This file is not XMLJS: no JavaScript in CDATA was found, or the "xmljs.include" setting excludes it.',
   noEmbeddedJs: 'No embedded JavaScript (CDATA) found in this file.',
+  reloadForHighlighting: 'XMLJS: reload the window to update JavaScript highlighting for the new settings.',
 };
 
-module.exports = { CONFIG_SECTION, COMMANDS, EXTENSIONS, LANGUAGES, CONTEXT_KEYS, NAMES, TIMINGS, GUIDES, MESSAGES };
+module.exports = { CONFIG_SECTION, COMMANDS, VSCODE_COMMANDS, EXTENSIONS, LANGUAGES, CONTEXT_KEYS, NAMES, TIMINGS, GUIDES, MESSAGES };

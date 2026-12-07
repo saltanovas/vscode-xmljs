@@ -15,7 +15,7 @@ STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/extension" dist
 cp package.json README.md "$STAGE/extension/"
-cp -R src images "$STAGE/extension/"
+cp -R src images syntaxes "$STAGE/extension/"
 
 cat >"$STAGE/[Content_Types].xml" <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>

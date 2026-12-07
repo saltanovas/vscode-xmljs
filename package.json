@@ -1,8 +1,8 @@
 {
   "name": "xmljs",
   "displayName": "XMLJS Language Support",
-  "description": "Language support for JavaScript embedded in XML: formatting, indent guides and code analysis. For .xmljs files and XML files with scripts.",
-  "version": "1.0.0",
+  "description": "Language support for JavaScript embedded in XML: syntax highlighting, formatting, indent guides and code analysis. For .xmljs files and XML files with scripts.",
+  "version": "1.1.0",
   "publisher": "local",
   "license": "UNLICENSED",
   "icon": "images/icon.png",
@@ -29,6 +29,18 @@
         "extensions": [
           ".xmljs"
         ]
+      }
+    ],
+    "grammars": [
+      {
+        "scopeName": "xmljs.embedded-js.injection",
+        "path": "./syntaxes/xmljs-embedded-js.tmLanguage.json",
+        "injectTo": [
+          "text.xml"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.javascript": "javascript"
+        }
       }
     ],
     "commands": [
@@ -95,6 +107,11 @@
             "code"
           ],
           "markdownDescription": "Elements that hold JavaScript in a CDATA block."
+        },
+        "xmljs.highlighting": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Colors the JavaScript inside scripts as JavaScript. Changing this or `#xmljs.tags#` asks to reload the window."
         },
         "xmljs.diagnosticSources": {
           "type": "array",
@@ -182,6 +199,7 @@
   },
   "scripts": {
     "test": "node test/run-all.js",
+    "grammar": "node src/core/grammar.js",
     "build": "./build-vsix.sh",
     "install:vscode": "./install-vsix.sh"
   },
@@ -189,6 +207,7 @@
     "xmljs",
     "xml",
     "javascript",
+    "syntax highlighting",
     "cdata",
     "sonarqube",
     "prettier"

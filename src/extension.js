@@ -14,7 +14,7 @@
  *   tracking/      which XML files are tracked, their generated files, XML <-> JS sync
  *   diagnostics/   issues from the generated JS shown on the XML
  *   formatting/    Option+Shift+F: XML formatter + JavaScript formatter
- *   editor/        indent guides and the cursor-dependent tab size
+ *   editor/        indent guides, the cursor-dependent tab size, JavaScript highlighting
  *   git/           keeping generated files out of git
  */
 
@@ -30,6 +30,7 @@ const { OpenInGeneratedJsAction } = require('./diagnostics/openInGeneratedJsActi
 const { formatXmlAndJs, formatEmbeddedJsOnly } = require('./formatting/formatCommands');
 const { initIndentGuides, scheduleGuidesUpdate } = require('./editor/indentGuides');
 const { clearLayouts } = require('./editor/xmlLayout');
+const { initHighlighting, onHighlightingSettingsChanged } = require('./editor/highlighting');
 const { ensureGitExclude } = require('./git/gitExclude');
 const { hasSonarQube } = require('./integrations');
 const { showGeneratedJs, showTrackedFiles, showLog, extensionVersion } = require('./commands');
@@ -74,6 +75,7 @@ async function onSettingsChanged(event) {
     scheduleGuidesUpdate(0);
   }
   if (!ours) return;
+  onHighlightingSettingsChanged(event);
   resetDetections();
   updateContextKey();
   if (event.affectsConfiguration(`${CONFIG_SECTION}.tags`) || event.affectsConfiguration(`${CONFIG_SECTION}.include`)) {
@@ -118,6 +120,7 @@ async function activate(context) {
 
   log(`Activated (v${extensionVersion()})`);
   logIntegrations();
+  initHighlighting(context);
   cleanStaleGeneratedFiles();
   updateContextKey();
   scheduleGuidesUpdate(0);

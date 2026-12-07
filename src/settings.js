@@ -11,6 +11,7 @@ const DEFAULTS = {
   enabled: true,
   include: '**/*.{xml,xmljs}',
   tags: DEFAULT_CDATA_TAGS,
+  highlighting: true,
   looseFiles: true,
   manageGitExclude: true,
   diagnosticSources: ['sonarqube', 'sonarlint'],
