@@ -100,15 +100,15 @@ Highlighting comes from a grammar that VS Code loads once per window. When you c
 
 ## Roadmap
 
-- [ ] Match IntelliSense to Rhino's JavaScript: suggest only what the product's Rhino supports (most of ES5, plus some later features such as `const`)
-- [ ] IntelliSense for the XML around the scripts: read XML schemas (XSD) from a configured folder and associate them with the script files, so tags and attributes get completion, hover and validation (through Red Hat XML's `xml.fileAssociations`)
 - [ ] Analyze each script block on its own, instead of all blocks of a file together
 - [ ] Show each issue once in the Problems panel, not also on the generated file
 - [ ] SonarQube rule descriptions and quick fixes on the XML, not only in the generated file
+- [ ] ECMAScript version for IntelliSense: suggest only the built-in objects and methods your runtime has. Flag syntax your runtime (e.g. Rhino) doesn't support
+- [ ] IntelliSense for the XML around the scripts: read XML schemas (XSD) from a configured folder and associate them with the script files, so tags and attributes get completion, hover and validation (through Red Hat XML's `xml.fileAssociations`)
 - [ ] Format with non-Prettier formatters without briefly opening the generated file
 - [ ] SonarQube server rules for files opened without a folder (they get local rules today)
 - [ ] Set up Red Hat's XML format profile automatically, so formatting inside `<script>` works without manual settings
-- [ ] Own `xmljs` language
+- [ ] Register `xmljs` as its own language in VS Code, instead of opening the files as XML
 - [ ] Publish the extension to the VS Code Marketplace
 
 ## Contributing
