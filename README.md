@@ -25,7 +25,7 @@ VS Code 1.75 or later.
 
 ## Setup
 
-Using Red Hat's XML formatter? It skips <script> content by default. With version 0.30.0 or later, add a format profile for your script files. List the root elements they use:
+Red Hat XML skips `<script>` content by default. To format it in version 0.30.0 or later, add a format profile listing your XML files’ root elements.
 
 ```jsonc
 "xml.format.profiles": [
@@ -36,7 +36,25 @@ Using Red Hat's XML formatter? It skips <script> content by default. With versio
 ]
 ```
 
-Other XML files keep Red Hat's defaults. On older versions, set xml.format.preserveSpace to the same list instead, which applies to all XML.
+<details>
+<summary><strong>Automatic bracket completion</strong></summary>
+
+To enable automatic bracket completion for embedded JavaScript, add:
+
+```json
+"[xml]": {
+    "editor.autoClosingBrackets": "languageDefined"
+}
+```
+
+> [!NOTE]
+> Red Hat XML may warn that this setting conflicts with `xml.completion.autoCloseTags`.
+> This restriction dates back to [2018](https://github.com/redhat-developer/vscode-xml/pull/62),
+> when VS Code automatically closed angle brackets in XML.
+> [Modern VS Code](https://github.com/microsoft/vscode/blob/main/extensions/xml/xml.language-configuration.json)
+> no longer does so. Select **Ignore** if XML tag completion works as expected.
+
+</details>
 
 ## Integrations
 

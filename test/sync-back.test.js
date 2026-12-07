@@ -63,6 +63,66 @@ fake.fastTimings();
   assert.ok(state.tabs.some((u) => u.fsPath === entry.generatedUri.fsPath), 'generated JS tab you had open stays open');
   console.log('  ok  "Format Embedded JavaScript" command');
 
+  // The first edit after a save can arrive while VS Code still reports the file as clean.
+  // It is an edit all the same: kept, and carried into the XML.
+  state.visible = [gen().uri];
+  const firstEdit = gen().text.replace('return a;', 'return a + 1;');
+  gen().text = firstEdit;
+  gen().isDirty = false;
+  ev.change.fire({ document: gen(), contentChanges: [{}] });
+  await sleep(300);
+  assert.strictEqual(gen().text, firstEdit, 'edit kept in the generated JS');
+  assert.ok(xml.text.includes('return a + 1;'), 'and carried into the XML');
+  assert.ok(!state.messages.some((m) => m.includes('reverted or reloaded')), 'not mistaken for a revert');
+  console.log('  ok  an edit reported as unsaved-free is still an edit');
+
+  // Revert ("Don't Save" / Revert File): your unsaved edits in the generated JS are dropped,
+  // in the XML too. The file on disk is what the XML had before them.
+  const xmlBeforeEdit = xml.text.replace('return a + 1;', 'return a;');
+  assert.strictEqual(fs.readFileSync(entry.generatedUri.fsPath, 'utf8'), gen().diskText);
+  gen().text = gen().diskText;
+  gen().isDirty = false;
+  ev.change.fire({ document: gen(), contentChanges: [{}] });
+  await sleep(300);
+  assert.strictEqual(xml.text, xmlBeforeEdit, 'XML back to before the unsaved edit');
+  console.log('  ok  a revert of the generated JS drops its unsaved edits in the XML too');
+
+  // Only those: your other changes in the XML (markup and code, made before or after) stay.
+  xml.text = xml.text.replace('<script name="s">', '<script name="renamed">').replace('var a = 1;', 'var a = 2;');
+  ev.change.fire({ document: xml, contentChanges: [{}] });
+  await sleep(300); // XML -> JS: regenerated and saved
+  const edited = gen().text.replace('return a;', 'return a * 10;');
+  gen().text = edited;
+  gen().isDirty = true;
+  ev.change.fire({ document: gen(), contentChanges: [{}] });
+  await sleep(300);
+  assert.ok(xml.text.includes('return a * 10;'), 'JS edit reached the XML');
+  xml.text = xml.text.replace('</script>\n', '</script>\n<!-- note -->\n');
+  ev.change.fire({ document: xml, contentChanges: [{}] });
+  await sleep(300);
+  gen().text = gen().diskText;
+  gen().isDirty = false;
+  ev.change.fire({ document: gen(), contentChanges: [{}] });
+  await sleep(300);
+  assert.ok(xml.text.includes('<script name="renamed">') && xml.text.includes('var a = 2;') && xml.text.includes('<!-- note -->'), 'other XML changes kept');
+  assert.ok(!xml.text.includes('return a * 10;') && xml.text.includes('return a;'), 'the unsaved JS edit dropped');
+
+  // A later change to the code in the XML regenerates and saves the generated JS, so earlier
+  // JS edits are saved with it and a revert has nothing to drop.
+  gen().text = gen().text.replace('return a;', 'return a * 10;');
+  gen().isDirty = true;
+  ev.change.fire({ document: gen(), contentChanges: [{}] });
+  await sleep(300);
+  xml.text = xml.text.replace('var a = 2;', 'var a = 3;');
+  ev.change.fire({ document: xml, contentChanges: [{}] });
+  await sleep(300);
+  gen().text = gen().diskText;
+  gen().isDirty = false;
+  ev.change.fire({ document: gen(), contentChanges: [{}] });
+  await sleep(300);
+  assert.ok(xml.text.includes('return a * 10;') && xml.text.includes('var a = 3;'), 'nothing dropped');
+  console.log('  ok  a revert drops only what the generated JS dropped');
+
   await ext.deactivate();
   fs.rmSync(root, { recursive: true, force: true });
   console.log('sync back: all passed');

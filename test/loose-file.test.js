@@ -128,14 +128,15 @@ const tmp = (p) => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), p)));
   assert.ok(state.messages.some((m) => m.startsWith('WARN') && m.includes(']]>')), 'warned');
   console.log('  ok  a change that would break the XML is refused');
 
-  // 2g. Closing the generated JS tab with "Don't Save" (revert) is not an edit.
+  // 2g. Closing the generated JS tab with "Don't Save" (revert): the file on disk matches the
+  //     XML (every update from the XML is saved), so only the refused "]]>" edit is dropped.
   const g = genDoc();
   g.text = g.diskText; g.isDirty = false;
   ev.change.fire({ document: g, contentChanges: [{}] });
   await sleep(300);
-  assert.strictEqual(a.text, xmlSafe, 'revert does not touch the XML');
-  assert.strictEqual(genDoc().text, entryFor(a).expectedJs, 'generated JS regenerated from the XML');
-  console.log('  ok  revert of the generated JS regenerates it, XML untouched');
+  assert.strictEqual(a.text, xmlSafe, 'XML unchanged: the dropped edit never reached it');
+  assert.ok(!genDoc().text.includes(']]>'), 'the refused edit is gone from the generated JS');
+  console.log('  ok  revert of the generated JS drops only its unsaved edits');
 
   // 2h. Option+Shift+F in the XML with Prettier as the JS formatter: XML formatter first,
   //     then Prettier called directly (no editor, no tab), config found from the XML's folder,

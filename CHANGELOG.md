@@ -8,6 +8,11 @@
 - `xmljs.highlighting` setting to turn the highlighting off
 - Formatting places embedded JavaScript on separate lines from the enclosing CDATA tags: `<script><![CDATA[a();]]></script>` becomes three lines (`xmljs.formatCodeOnOwnLines`)
 
+### Fixed
+
+- An edit in the generated JavaScript could be undone right away, when it was the first edit after the file was saved
+- A revert of the generated JavaScript ("Don't Save", Revert File) now drops its unsaved edits in the XML too
+
 ## 1.0.0 - 2026-12-07
 
 ### Added

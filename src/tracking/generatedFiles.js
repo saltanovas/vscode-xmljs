@@ -71,7 +71,10 @@ function isOwnSave(uri) {
   return ownSaves.has(uriKey(uri));
 }
 
-/** Replaces a loaded document's text and saves it. */
+/**
+ * Replaces a loaded document's text and saves it. Always saves: right after an edit VS Code
+ * can still report the document as clean, and saving a clean document writes nothing.
+ */
 async function replaceAndSave(doc, text) {
   const k = uriKey(doc.uri);
   try {
@@ -80,13 +83,11 @@ async function replaceAndSave(doc, text) {
       edit.replace(doc.uri, fullRange(doc), text);
       await vscode.workspace.applyEdit(edit);
     }
-    if (doc.isDirty) {
-      ownSaves.add(k);
-      try {
-        await doc.save();
-      } finally {
-        ownSaves.delete(k);
-      }
+    ownSaves.add(k);
+    try {
+      await doc.save();
+    } finally {
+      ownSaves.delete(k);
     }
   } catch (e) {
     log(`Could not update ${displayPath(doc.uri)}: ${e.message}`);

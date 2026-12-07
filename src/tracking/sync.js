@@ -2,9 +2,13 @@
 
 /**
  * Keeping the XML and its generated JS in step, both ways:
- * - XML -> JS: after you type in the XML, the generated JS is regenerated.
+ * - XML -> JS: after you type in the XML, the generated JS is regenerated and saved.
  * - JS -> XML ("sync back"): whatever changes the generated JS (a formatter, save
- *   settings, a quick fix, typing in it) is carried into the XML's CDATA.
+ *   settings, a quick fix, typing in it, a revert) is carried into the XML's CDATA.
+ *
+ * Every update from the XML is saved, so the file on disk only ever lacks your own unsaved
+ * edits in the generated JS. A revert ("Don't Save", Revert File) therefore only drops
+ * those, and carrying it into the XML drops them there too.
  */
 
 const vscode = require('vscode');
@@ -82,15 +86,8 @@ function onGeneratedChanged(t, jsDoc) {
     t.lastWrittenJs = text;
     return;
   }
-  if (!jsDoc.isDirty) {
-    // Reverted or reloaded from disk (e.g. "Don't Save" on close): not an edit.
-    t.lastWrittenJs = text;
-    if (t.expectedJs !== null && text !== t.expectedJs) {
-      log(`${displayPath(t.generatedUri)} was reverted or reloaded; regenerating it from the XML`);
-      writeGeneratedJs(t, t.expectedJs);
-    }
-    return;
-  }
+  // Anything else is a change to carry into the XML, whether the file is saved or not.
+  // (Don't use `isDirty` to tell: right after the first edit VS Code can still report it clean.)
   if (!setting('syncBack')) return;
   clearTimeout(t.timers.syncBack);
   t.timers.syncBack = setTimeout(() => syncJsToXml(t), TIMINGS.syncBackDebounceMs);
@@ -125,7 +122,7 @@ async function syncJsToXml(t) {
     }
   }
   // Nobody is looking at the generated file: keep it saved.
-  if (jsDoc.isDirty && !isShownInEditor(jsDoc.uri)) await replaceAndSave(jsDoc, js);
+  if (!isShownInEditor(jsDoc.uri)) await replaceAndSave(jsDoc, js);
   showIssuesOnXml(t);
 }
 
