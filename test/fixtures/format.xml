@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<script name="Samples.Shop.Ugly">
+  <label>Ugly</label>
+  <metaVersion>1</metaVersion>
+  <script><![CDATA[
+var basket=Basket.findById(basketId);var items=basket.getItemsByType("FRUIT")||[]
+      var total=0,   discount =0;
+  for(var i=0;i<items.length;i++){
+if(items[i].quantity>0){total+=items[i].price*items[i].quantity}else{
+            log( 'skip:'+items[i].name )
+    }}
+function   calcDiscount( t ){
+  if(t>100){return t*0.1}
+        else if (t>50) {return t*0.05} else{return 0}
+}
+discount=calcDiscount(total)
+var result={value:'SUCCESS',total:total,discount:discount,items:items.map(function(it){return {name:it.name,qty:it.quantity}})}
+    function log(m){return m}
+          return JSON.stringify(result)
+  ]]></script>
+</script>
