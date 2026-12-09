@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 - 2026-12-10
+
+### Fixed
+
+- Prettier settings in a `[javascript]` block (e.g. `"[javascript]": { "prettier.printWidth": 120 }`) now apply to the scripts too, as they do in a `.js` file
+
 ## 1.1.0 - 2026-12-07
 
 ### Added

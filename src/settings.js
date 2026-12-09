@@ -58,8 +58,9 @@ function defaultFormatter(languageId, uri) {
   return editorSettings(languageId, uri).get('defaultFormatter');
 }
 
+/** `prettier.*` as they apply to JavaScript, so values set in a `[javascript]` block count too. */
 function prettierSettings(uri) {
-  return vscode.workspace.getConfiguration('prettier', uri);
+  return vscode.workspace.getConfiguration('prettier', { uri, languageId: LANGUAGES.javascript });
 }
 
 module.exports = { setting, updateSetting, editorSettings, indentWidths, defaultFormatter, prettierSettings };
