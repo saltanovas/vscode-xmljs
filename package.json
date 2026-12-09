@@ -210,8 +210,8 @@
   "scripts": {
     "test": "node test/run-all.js",
     "grammar": "node src/core/grammar.js",
-    "build": "./build-vsix.sh",
-    "install:vscode": "./install-vsix.sh"
+    "build": "bash build.sh",
+    "install:vscode": "bash install.sh"
   },
   "keywords": [
     "xmljs",

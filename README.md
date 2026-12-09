@@ -117,7 +117,7 @@ Highlighting comes from a grammar that VS Code loads once per window. When you c
 npm test        # run the tests
 npm run grammar # rewrite syntaxes/ after changing src/core/grammar.js
 ./build.sh      # build dist/xmljs-<version>.vsix
-./install.sh    # build and install it into VS Code
+./install.sh    # build and install it into VS Code Stable and/or Insiders
 ```
 
 | Path | What it holds |
