@@ -1,0 +1,33 @@
+# Builds the .vsix on every push and attaches it to the workflow run
+
+name: Build VSIX
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Build
+        id: build
+        run: |
+          vsix=$(bash build.sh)
+          echo "path=$vsix" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$vsix" .vsix)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.build.outputs.name }}
+          path: ${{ steps.build.outputs.path }}
+          if-no-files-found: error
