@@ -2,7 +2,7 @@
   "name": "xmljs",
   "displayName": "XMLJS Language Support",
   "description": "Language support for JavaScript embedded in XML: syntax highlighting, IntelliSense, formatting, indent guides and code analysis. For .xmljs files and XML files with scripts.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "publisher": "local",
   "license": "UNLICENSED",
   "icon": "images/icon.png",

@@ -26,34 +26,48 @@ VS Code 1.75 or later.
 
 ## Setup
 
-Red Hat XML skips `<script>` content by default. To format it in version 0.30.0 or later, add a format profile listing your XML files’ root elements.
+XMLJS works without any settings. On first use, it offers to turn off VS Code's own XML indent guides, which would overlap its own. Guides and Tab follow your `[xml]` and `[javascript]` tab sizes.
+
+<details>
+<summary><strong>Red Hat XML</strong></summary>
+
+If you format XML with [Red Hat XML](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-xml), add:
 
 ```jsonc
 "xml.format.profiles": [
   {
-    "rootElement": ["script"],
+    "rootElement": ["script", "event_handler"], // your XML files' root elements
     "preserveSpace": ["xsl:text", "xsl:comment", "xsl:processing-instruction", "literallayout", "programlisting", "screen", "synopsis", "pre", "xd:pre", "style"]
   }
-]
-```
-
-<details>
-<summary><strong>Automatic bracket completion</strong></summary>
-
-To enable automatic bracket completion for embedded JavaScript, add:
-
-```json
+],
 "[xml]": {
+    "editor.defaultFormatter": "redhat.vscode-xml",
     "editor.autoClosingBrackets": "languageDefined"
 }
 ```
 
-> [!NOTE]
-> Red Hat XML may warn that this setting conflicts with `xml.completion.autoCloseTags`.
-> This restriction dates back to [2018](https://github.com/redhat-developer/vscode-xml/pull/62),
-> when VS Code automatically closed angle brackets in XML.
-> [Modern VS Code](https://github.com/microsoft/vscode/blob/main/extensions/xml/xml.language-configuration.json)
-> no longer does so. Select **Ignore** if XML tag completion works as expected.
+- `xml.format.profiles`: since version 0.30.0, Red Hat XML formats `<script>` content only in files whose root element is listed.
+- `editor.autoClosingBrackets`: Red Hat XML turns bracket completion off for XML; this brings it back inside scripts. If Red Hat XML then warns about a conflict with `xml.completion.autoCloseTags`, select **Ignore**: the warning dates back to [2018](https://github.com/redhat-developer/vscode-xml/pull/62), when VS Code closed `<` brackets in XML, and [it no longer does](https://github.com/microsoft/vscode/blob/main/extensions/xml/xml.language-configuration.json).
+- Leave `xml.format.joinCDATALines` off (the default): it joins each script into one line, and a `//` comment then hides the code after it.
+
+</details>
+
+<details>
+<summary><strong>JavaScript formatter</strong></summary>
+
+Scripts are formatted with your JavaScript formatter, so any formatter works. Prettier is recommended: XMLJS runs it in the background, while other formatters briefly open the generated file:
+
+```jsonc
+"[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.tabSize": 4,
+    "prettier.tabWidth": 4,
+    "prettier.printWidth": 120,
+    "prettier.singleQuote": true
+}
+```
+
+Prettier comes with its VS Code extension and uses your `.prettierrc` or `prettier.*` settings, as for a `.js` file next to the XML. Keep its `tabWidth` equal to your `[javascript]` tab size, so the guides match.
 
 </details>
 
