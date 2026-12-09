@@ -120,6 +120,13 @@ npm run grammar # rewrite syntaxes/ after changing src/core/grammar.js
 ./install.sh    # build and install it into VS Code Stable and/or Insiders
 ```
 
+Every push builds the `.vsix` on GitHub Actions (the run's Artifacts). To publish a release, push a version tag:
+
+```sh
+git tag v1.2.0
+git push origin v1.2.0   # creates the GitHub Release with the .vsix attached
+```
+
 | Path | What it holds |
 |------|---------------|
 | `src/extension.js` | Activation and wiring: commands, events, settings |
