@@ -143,7 +143,7 @@ const tmp = (p) => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), p)));
   //     JS indented under its tag, one edit.
   const prettierExtDir = fs.mkdtempSync(path.join(os.tmpdir(), 'prettier-ext-'));
   fs.mkdirSync(path.join(prettierExtDir, 'node_modules'));
-  fs.symlinkSync('/opt/node-tools/node_modules/prettier', path.join(prettierExtDir, 'node_modules', 'prettier'));
+  fs.symlinkSync(path.dirname(require.resolve('prettier/package.json')), path.join(prettierExtDir, 'node_modules', 'prettier'));
   state.prettierExt = { extensionPath: prettierExtDir };
   state.editorSettings = { javascript: { defaultFormatter: 'esbenp.prettier-vscode' }, xml: { defaultFormatter: 'redhat.vscode-xml' } };
   fs.writeFileSync(path.join(path.dirname(a.uri.fsPath), '.prettierrc'), JSON.stringify({ singleQuote: true, printWidth: 200 }));

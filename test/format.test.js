@@ -13,7 +13,7 @@ fake.fastTimings();
   state.folder = { uri: Uri.file(root) };
   const prettierExt = path.join(root, '.prettier-ext');
   fs.mkdirSync(path.join(prettierExt, 'node_modules'), { recursive: true });
-  fs.symlinkSync('/opt/node-tools/node_modules/prettier', path.join(prettierExt, 'node_modules', 'prettier'));
+  fs.symlinkSync(path.dirname(require.resolve('prettier/package.json')), path.join(prettierExt, 'node_modules', 'prettier'));
   state.prettierExt = { extensionPath: prettierExt };
   state.editorSettings = { javascript: { defaultFormatter: 'esbenp.prettier-vscode', tabSize: 4 }, xml: { tabSize: 4 } };
   fs.writeFileSync(path.join(root, '.prettierrc'), JSON.stringify({ tabWidth: 4, singleQuote: true }));
@@ -80,7 +80,7 @@ fake.fastTimings();
   // nothing and nothing travels back and forth.
   await sleep(100);
   assert.ok(/^\S/.test(gen().text) && !/\n {8}var/.test(gen().text), 'generated JS starts at column 0: ' + JSON.stringify(gen().text.slice(0, 40)));
-  const prettierLib = require('/opt/node-tools/node_modules/prettier');
+  const prettierLib = require('prettier');
   const pretty = await prettierLib.format(gen().text, { filepath: path.join(root, 'x.js'), tabWidth: 4, singleQuote: true });
   assert.strictEqual(pretty, gen().text, 'Prettier has nothing to change in the generated JS');
   const xmlBeforeJsFormat = xml.text;

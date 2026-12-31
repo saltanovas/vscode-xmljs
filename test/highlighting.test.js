@@ -21,7 +21,7 @@ assert.strictEqual(contribution.scopeName, GRAMMAR.scopeName);
 assert.strictEqual(contribution.path, './' + GRAMMAR.file);
 assert.deepStrictEqual(contribution.injectTo, ['text.xml']);
 assert.deepStrictEqual(contribution.embeddedLanguages, { [GRAMMAR.embeddedScope]: 'javascript' });
-assert.ok(fs.readFileSync(path.join(root, 'build.sh'), 'utf8').includes('syntaxes'), 'build.sh packs syntaxes/');
+assert.ok(fs.readFileSync(path.join(root, '.vscodeignore'), 'utf8').includes('!syntaxes/**'), 'the .vsix includes syntaxes/');
 console.log('  ok  shipped grammar matches the generator and package.json');
 
 // ---------------------------------------------------------------- the regexes
