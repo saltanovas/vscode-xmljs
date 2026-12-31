@@ -1,0 +1,9 @@
+**
+!src/**
+!images/**
+!syntaxes/**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+**/.DS_Store

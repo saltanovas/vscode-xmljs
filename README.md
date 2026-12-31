@@ -128,11 +128,13 @@ Highlighting comes from a grammar that VS Code loads once per window. When you c
 ## Contributing
 
 ```sh
-npm test        # run the tests
-npm run grammar # rewrite syntaxes/ after changing src/core/grammar.js
-./build.sh      # build dist/xmljs-<version>.vsix
-./install.sh    # build and install it into VS Code Stable and/or Insiders
+make install # build and install it into VS Code
+make build   # build dist/xmljs-<version>.vsix
+make test    # run the tests
+make grammar # rewrite syntaxes/ after changing src/core/grammar.js
 ```
+
+Needs Node.js and VS Code's `code` command on your PATH. Without Make, run `npm install`, then `npm run install:vscode`, `npm run package`, `npm test` or `npm run grammar`.
 
 Every push builds the `.vsix` on GitHub Actions (the run's Artifacts). To publish a release, push a version tag:
 
