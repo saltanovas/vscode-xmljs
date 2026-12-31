@@ -10,6 +10,7 @@
 const vscode = require('vscode');
 const { VSCODE_COMMANDS: CMD } = require('../constants');
 const { forwardTarget, isGenerated, toXmlRange, toXmlLocation } = require('./forwarding');
+const { toScriptFileLocation } = require('../declarations/scriptIndex');
 
 const SELECTOR = { language: 'xml', scheme: 'file' };
 
@@ -127,7 +128,11 @@ function locationProvider(command) {
         const target = await forwardTarget(doc, position);
         if (!target) return undefined;
         const found = (await run(command, target.jsUri, target.jsPosition)) || [];
-        return found.map((loc) => toXmlLocation(target, loc)).filter(Boolean);
+        // Another script's name leads to its declaration: show the script file instead.
+        return found
+            .map((loc) => toXmlLocation(target, loc))
+            .filter(Boolean)
+            .map(toScriptFileLocation);
     };
 }
 

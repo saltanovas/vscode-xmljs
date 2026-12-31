@@ -41,12 +41,15 @@ let toldAboutLocalRules = false;
 /** Workspace folders whose .git/info/exclude was already checked this session. */
 const excludedFolders = new Set();
 
-/** Before the first generated file in a workspace folder: keep the folder out of git. */
-async function keepOutOfGit(xmlUri) {
-    const folder = vscode.workspace.getWorkspaceFolder(xmlUri);
+/** Before the first generated file in a workspace folder: keep its generated folder out of git. */
+async function keepFolderOutOfGit(folder) {
     if (!folder || excludedFolders.has(uriKey(folder.uri))) return;
     excludedFolders.add(uriKey(folder.uri));
     await ensureGitExclude(folder).catch((e) => log(`git exclude failed: ${e.message}`));
+}
+
+function keepOutOfGit(xmlUri) {
+    return keepFolderOutOfGit(vscode.workspace.getWorkspaceFolder(xmlUri));
 }
 
 /** Starts tracking an XML document: writes and opens its generated JS. */
@@ -174,6 +177,7 @@ async function ensureTracked(doc) {
 }
 
 module.exports = {
+    keepFolderOutOfGit,
     stopTrackingAll,
     reconcileWithTabs,
     onDocumentClosed,

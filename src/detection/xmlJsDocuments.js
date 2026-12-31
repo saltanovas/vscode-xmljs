@@ -59,4 +59,12 @@ function updateContextKey() {
     vscode.commands.executeCommand('setContext', CONTEXT_KEYS.isXmlJs, !!editor && isXmlJsDocument(editor.document));
 }
 
-module.exports = { isXmlFile, isXmlJsDocument, detectionOf, detectionChanged, resetDetections, updateContextKey };
+module.exports = {
+    isXmlFile,
+    isIncluded,
+    isXmlJsDocument,
+    detectionOf,
+    detectionChanged,
+    resetDetections,
+    updateContextKey,
+};

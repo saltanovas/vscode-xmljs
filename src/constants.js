@@ -53,6 +53,9 @@ const NAMES = {
     diagnosticCollection: 'xmljs',
     /** Folder for generated files inside a workspace folder. */
     generatedFolder: '.xmljs',
+    /** In the generated folder: declarations of all scripts, and the project file that makes JavaScript support read them. */
+    declarationsFile: 'scripts.d.ts',
+    jsConfigFile: 'jsconfig.json',
     /** Folder for generated files of XML opened without a workspace folder (in the extension's storage). */
     looseStorageFolder: 'loose',
     generatedExtension: '.js',
@@ -70,6 +73,8 @@ const TIMINGS = {
     syncDebounceMs: 700,
     /** After the last change in the generated JS, carry it to the XML. */
     syncBackDebounceMs: 300,
+    /** After the last change to a script header, rewrite the script declarations. */
+    declarationsDebounceMs: 700,
     /** A tab may vanish briefly (moved, preview replaced); wait before cleaning up. */
     closeGraceMs: 3000,
     /** VS Code unloaded the generated document; reopen it after this delay. */

@@ -148,6 +148,12 @@ class Hover {
         this.range = range;
     }
 }
+class RelativePattern {
+    constructor(base, pattern) {
+        this.baseUri = base.uri || base;
+        this.pattern = pattern;
+    }
+}
 class DocumentHighlight {
     constructor(range, kind) {
         this.range = range;
@@ -267,6 +273,7 @@ const vscode = {
     CompletionList,
     Hover,
     DocumentHighlight,
+    RelativePattern,
     CodeActionKind: { QuickFix: 'quickfix' },
     DecorationRangeBehavior: { ClosedClosed: 1 },
     ConfigurationTarget: { Global: 1, Workspace: 2, WorkspaceFolder: 3 },
@@ -314,6 +321,7 @@ const vscode = {
                 fs.statSync(u.fsPath).isDirectory() ? fs.rmdirSync(u.fsPath) : fs.unlinkSync(u.fsPath);
             },
             readDirectory: async (u) => fs.readdirSync(u.fsPath).map((n) => [n, 1]),
+            readFile: async (u) => fs.readFileSync(u.fsPath),
         },
         openTextDocument: async (uri) => {
             let d = findDoc(uri);
@@ -350,6 +358,31 @@ const vscode = {
         onDidChangeTextDocument: ev.change.event,
         onDidCloseTextDocument: ev.close.event,
         onDidChangeConfiguration: ev.config.event,
+        onDidChangeWorkspaceFolders: new Emitter().event,
+        // findFiles: XML files under the pattern's folder (the include setting's default), minus .xmljs/ and node_modules/
+        findFiles: async (pattern) => {
+            const out = [];
+            const walk = (dir) => {
+                for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+                    const p = path.join(dir, e.name);
+                    if (e.isDirectory()) {
+                        if (e.name !== '.xmljs' && e.name !== 'node_modules' && e.name !== '.git') walk(p);
+                    } else if (/\.xml(js)?$/i.test(e.name)) out.push(Uri.file(p));
+                }
+            };
+            walk(pattern.baseUri.fsPath);
+            return out;
+        },
+        // File watchers: state.watcher.create / .change / .delete fire like changes on disk.
+        createFileSystemWatcher: () => {
+            state.watcher = { create: new Emitter(), change: new Emitter(), delete: new Emitter() };
+            return {
+                onDidCreate: state.watcher.create.event,
+                onDidChange: state.watcher.change.event,
+                onDidDelete: state.watcher.delete.event,
+                dispose() {},
+            };
+        },
     },
     window: {
         tabGroups: {
