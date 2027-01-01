@@ -1,0 +1,71 @@
+# Pushing a version tag (e.g. v1.2.0) runs the tests, builds the .vsix and publishes it as a GitHub Release.
+# Kept apart from build.yml so that pull requests don't list a skipped release check.
+
+name: Release
+
+on:
+    push:
+        tags: ['v*']
+
+permissions:
+    contents: read
+
+env:
+    GIT_DEFAULT_HASH: sha256
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        outputs:
+            name: ${{ steps.build.outputs.name }}
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: lts/*
+
+            - name: Check release version
+              run: |
+                  version=$(node -p 'require("./package.json").version')
+                  if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+                    echo "Release tag $GITHUB_REF_NAME does not match package version $version" >&2
+                    exit 1
+                  fi
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Test
+              run: make test
+
+            - name: Build
+              id: build
+              run: |
+                  make build
+                  vsix=$(ls dist/*.vsix)
+                  echo "path=$vsix" >> "$GITHUB_OUTPUT"
+                  echo "name=$(basename "$vsix" .vsix)" >> "$GITHUB_OUTPUT"
+
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: ${{ steps.build.outputs.name }}
+                  path: ${{ steps.build.outputs.path }}
+                  if-no-files-found: error
+
+    release:
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/download-artifact@v4
+              with:
+                  name: ${{ needs.build.outputs.name }}
+                  path: dist
+
+            - name: Publish release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+              run: gh release create "$GITHUB_REF_NAME" dist/*.vsix --title "$GITHUB_REF_NAME" --notes ""
