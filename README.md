@@ -131,6 +131,7 @@ Highlighting comes from a grammar that VS Code loads once per window. When you c
 make install # build and install it into VS Code
 make build   # build dist/xmljs-<version>.vsix
 make test    # run the tests
+make format  # format all files with Prettier
 make grammar # rewrite syntaxes/ after changing src/core/grammar.js
 ```
 
