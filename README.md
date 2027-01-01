@@ -137,7 +137,7 @@ make grammar # rewrite syntaxes/ after changing src/core/grammar.js
 
 Needs Node.js and VS Code's `code` command on your PATH. Without Make, run `npm install`, then `npm run install:vscode`, `npm run package`, `npm test` or `npm run grammar`.
 
-Every push builds the `.vsix` on GitHub Actions (the run's Artifacts). To publish a release, push a version tag:
+GitHub Actions runs the tests and the build on pull requests and on `main`. To publish a release, update the version in `package.json`, then push its tag:
 
 ```sh
 git tag v1.2.0
