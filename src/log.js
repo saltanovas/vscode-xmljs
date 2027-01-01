@@ -6,20 +6,20 @@
 let channel;
 
 function initLog(outputChannel) {
-  channel = outputChannel;
+    channel = outputChannel;
 }
 
 function log(message) {
-  if (channel) channel.appendLine(`[${new Date().toLocaleTimeString()}] ${message}`);
+    if (channel) channel.appendLine(`[${new Date().toLocaleTimeString()}] ${message}`);
 }
 
 /** A line without a timestamp (for reports such as the status). */
 function logPlain(line) {
-  if (channel) channel.appendLine(line);
+    if (channel) channel.appendLine(line);
 }
 
 function showLog(preserveFocus = false) {
-  if (channel) channel.show(preserveFocus);
+    if (channel) channel.show(preserveFocus);
 }
 
 module.exports = { initLog, log, logPlain, showLog };

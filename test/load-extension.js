@@ -5,7 +5,7 @@ const fake = require('./fake-vscode');
 
 const originalResolve = Module._resolveFilename;
 Module._resolveFilename = function (request, ...rest) {
-  return request === 'vscode' ? require.resolve('./fake-vscode') : originalResolve.call(this, request, ...rest);
+    return request === 'vscode' ? require.resolve('./fake-vscode') : originalResolve.call(this, request, ...rest);
 };
 require.cache[require.resolve('./fake-vscode')].exports = fake.vscode;
 
@@ -14,7 +14,11 @@ const ext = require('../src/extension');
 
 /** Short delays so tests run fast. */
 function fastTimings(overrides = {}) {
-  Object.assign(TIMINGS, { syncDebounceMs: 20, syncBackDebounceMs: 30, closeGraceMs: 20, reopenDelayMs: 20, guidesDelayMs: 5 }, overrides);
+    Object.assign(
+        TIMINGS,
+        { syncDebounceMs: 20, syncBackDebounceMs: 30, closeGraceMs: 20, reopenDelayMs: 20, guidesDelayMs: 5 },
+        overrides,
+    );
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

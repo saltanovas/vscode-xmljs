@@ -12,7 +12,7 @@ const { EXTENSIONS } = require('./constants');
 
 /** Whether SonarQube for IDE is installed (for the log: without it there is no code analysis). */
 function hasSonarQube() {
-  return !!vscode.extensions.getExtension(EXTENSIONS.sonarQube);
+    return !!vscode.extensions.getExtension(EXTENSIONS.sonarQube);
 }
 
 module.exports = { hasSonarQube };

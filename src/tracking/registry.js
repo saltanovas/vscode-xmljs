@@ -30,86 +30,86 @@ const xmlKeyByGenerated = new Map();
 const retired = new Map();
 
 function createTrackedXml(xmlUri, generatedUri, isLoose) {
-  return {
-    key: uriKey(xmlUri),
-    xmlUri,
-    generatedUri,
-    generatedKey: uriKey(generatedUri),
-    isLoose,
-    expectedJs: null,
-    xmlAtLastSync: undefined,
-    lastWrittenJs: undefined,
-    pendingXml: null,
-    formatting: false,
-    lastSyncBackError: null,
-    gitStatus: undefined,
-    timers: {},
-  };
+    return {
+        key: uriKey(xmlUri),
+        xmlUri,
+        generatedUri,
+        generatedKey: uriKey(generatedUri),
+        isLoose,
+        expectedJs: null,
+        xmlAtLastSync: undefined,
+        lastWrittenJs: undefined,
+        pendingXml: null,
+        formatting: false,
+        lastSyncBackError: null,
+        gitStatus: undefined,
+        timers: {},
+    };
 }
 
 function add(t) {
-  tracked.set(t.key, t);
-  xmlKeyByGenerated.set(t.generatedKey, t.key);
+    tracked.set(t.key, t);
+    xmlKeyByGenerated.set(t.generatedKey, t.key);
 }
 
 function remove(t) {
-  tracked.delete(t.key);
-  xmlKeyByGenerated.delete(t.generatedKey);
-  for (const timer of Object.values(t.timers)) clearTimeout(timer);
-  t.timers = {};
+    tracked.delete(t.key);
+    xmlKeyByGenerated.delete(t.generatedKey);
+    for (const timer of Object.values(t.timers)) clearTimeout(timer);
+    t.timers = {};
 }
 
 function isTracked(t) {
-  return tracked.get(t.key) === t;
+    return tracked.get(t.key) === t;
 }
 
 function trackedForXml(uri) {
-  return tracked.get(uriKey(uri));
+    return tracked.get(uriKey(uri));
 }
 
 /** The tracked XML whose current generated file this is. */
 function trackedForGenerated(uri) {
-  const xmlKey = xmlKeyByGenerated.get(uriKey(uri));
-  return xmlKey ? tracked.get(xmlKey) : undefined;
+    const xmlKey = xmlKeyByGenerated.get(uriKey(uri));
+    return xmlKey ? tracked.get(xmlKey) : undefined;
 }
 
 function allTracked() {
-  return [...tracked.values()];
+    return [...tracked.values()];
 }
 
 function addRetired(t) {
-  retired.set(t.generatedKey, t);
+    retired.set(t.generatedKey, t);
 }
 
 /** Removes and returns the retired entry of a generated file, if it is one. */
 function takeRetired(uri) {
-  const k = uriKey(uri);
-  const t = retired.get(k);
-  retired.delete(k);
-  return t;
+    const k = uriKey(uri);
+    const t = retired.get(k);
+    retired.delete(k);
+    return t;
 }
 
 function allRetired() {
-  return [...retired.values()];
+    return [...retired.values()];
 }
 
 function clearAll() {
-  for (const t of allTracked()) remove(t);
-  retired.clear();
+    for (const t of allTracked()) remove(t);
+    retired.clear();
 }
 
 module.exports = {
-  tracked,
-  retired,
-  createTrackedXml,
-  add,
-  remove,
-  isTracked,
-  trackedForXml,
-  trackedForGenerated,
-  allTracked,
-  addRetired,
-  takeRetired,
-  allRetired,
-  clearAll,
+    tracked,
+    retired,
+    createTrackedXml,
+    add,
+    remove,
+    isTracked,
+    trackedForXml,
+    trackedForGenerated,
+    allTracked,
+    addRetired,
+    takeRetired,
+    allRetired,
+    clearAll,
 };

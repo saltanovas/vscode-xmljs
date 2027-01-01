@@ -21,12 +21,12 @@ const { findCdataBlocks } = require('../core/cdata');
  * @returns {{isXmlJs: boolean, reason: string}} the result and why, for the log
  */
 function detectXmlJs(fileName, text, tags) {
-  if (fileName.toLowerCase().endsWith(NAMES.xmlJsFileExtension)) {
-    return { isXmlJs: true, reason: `${NAMES.xmlJsFileExtension} file` };
-  }
-  const blocks = findCdataBlocks(text, tags);
-  if (blocks.length) return { isXmlJs: true, reason: `JavaScript in <${blocks[0].tag}><![CDATA[` };
-  return { isXmlJs: false, reason: 'no JavaScript in CDATA' };
+    if (fileName.toLowerCase().endsWith(NAMES.xmlJsFileExtension)) {
+        return { isXmlJs: true, reason: `${NAMES.xmlJsFileExtension} file` };
+    }
+    const blocks = findCdataBlocks(text, tags);
+    if (blocks.length) return { isXmlJs: true, reason: `JavaScript in <${blocks[0].tag}><![CDATA[` };
+    return { isXmlJs: false, reason: 'no JavaScript in CDATA' };
 }
 
 module.exports = { detectXmlJs };

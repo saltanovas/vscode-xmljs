@@ -39,101 +39,116 @@ const { showGeneratedJs, showTrackedFiles, showLog, extensionVersion } = require
 const { isXmlFile, detectionChanged, resetDetections, updateContextKey } = require('./detection/xmlJsDocuments');
 
 function registerCommands() {
-  return [
-    vscode.commands.registerCommand(COMMANDS.showGeneratedJs, showGeneratedJs),
-    vscode.commands.registerCommand(COMMANDS.showTrackedFiles, showTrackedFiles),
-    vscode.commands.registerCommand(COMMANDS.showLog, () => showLog()),
-    vscode.commands.registerCommand(COMMANDS.formatDocument, formatXmlAndJs),
-    vscode.commands.registerCommand(COMMANDS.formatEmbeddedJs, formatEmbeddedJsOnly),
-    vscode.languages.registerCodeActionsProvider({ scheme: 'file' }, new OpenInGeneratedJsAction(), {
-      providedCodeActionKinds: [vscode.CodeActionKind.QuickFix],
-    }),
-  ];
+    return [
+        vscode.commands.registerCommand(COMMANDS.showGeneratedJs, showGeneratedJs),
+        vscode.commands.registerCommand(COMMANDS.showTrackedFiles, showTrackedFiles),
+        vscode.commands.registerCommand(COMMANDS.showLog, () => showLog()),
+        vscode.commands.registerCommand(COMMANDS.formatDocument, formatXmlAndJs),
+        vscode.commands.registerCommand(COMMANDS.formatEmbeddedJs, formatEmbeddedJsOnly),
+        vscode.languages.registerCodeActionsProvider({ scheme: 'file' }, new OpenInGeneratedJsAction(), {
+            providedCodeActionKinds: [vscode.CodeActionKind.QuickFix],
+        }),
+    ];
 }
 
 function onDocumentChanged(event) {
-  if (!event.contentChanges.length) return;
-  const doc = event.document;
-  if (isXmlFile(doc)) {
-    scheduleGuidesUpdate();
-    if (detectionChanged(doc)) {
-      updateContextKey();
-      tracker.reconcileWithTabs();
+    if (!event.contentChanges.length) return;
+    const doc = event.document;
+    if (isXmlFile(doc)) {
+        scheduleGuidesUpdate();
+        if (detectionChanged(doc)) {
+            updateContextKey();
+            tracker.reconcileWithTabs();
+        }
     }
-  }
-  const forGenerated = registry.trackedForGenerated(doc.uri);
-  if (forGenerated) {
-    sync.onGeneratedChanged(forGenerated, doc);
-    return;
-  }
-  const forXml = registry.trackedForXml(doc.uri);
-  if (forXml) sync.onXmlChanged(forXml, doc);
+    const forGenerated = registry.trackedForGenerated(doc.uri);
+    if (forGenerated) {
+        sync.onGeneratedChanged(forGenerated, doc);
+        return;
+    }
+    const forXml = registry.trackedForXml(doc.uri);
+    if (forXml) sync.onXmlChanged(forXml, doc);
 }
 
 async function onSettingsChanged(event) {
-  const ours = event.affectsConfiguration(CONFIG_SECTION);
-  if (ours || event.affectsConfiguration('editor')) {
-    clearLayouts();
-    scheduleGuidesUpdate(0);
-  }
-  if (!ours) return;
-  onHighlightingSettingsChanged(event);
-  resetDetections();
-  updateContextKey();
-  if (event.affectsConfiguration(`${CONFIG_SECTION}.tags`) || event.affectsConfiguration(`${CONFIG_SECTION}.include`)) {
-    await tracker.stopTrackingAll('settings changed');
-  }
-  for (const t of registry.allTracked()) showIssuesOnXml(t);
-  await tracker.reconcileWithTabs();
+    const ours = event.affectsConfiguration(CONFIG_SECTION);
+    if (ours || event.affectsConfiguration('editor')) {
+        clearLayouts();
+        scheduleGuidesUpdate(0);
+    }
+    if (!ours) return;
+    onHighlightingSettingsChanged(event);
+    resetDetections();
+    updateContextKey();
+    if (
+        event.affectsConfiguration(`${CONFIG_SECTION}.tags`) ||
+        event.affectsConfiguration(`${CONFIG_SECTION}.include`)
+    ) {
+        await tracker.stopTrackingAll('settings changed');
+    }
+    for (const t of registry.allTracked()) showIssuesOnXml(t);
+    await tracker.reconcileWithTabs();
 }
 
 function registerEvents() {
-  const reconcile = () => tracker.reconcileWithTabs();
-  return [
-    vscode.window.tabGroups.onDidChangeTabs(reconcile),
-    vscode.workspace.onDidOpenTextDocument(reconcile),
-    vscode.window.onDidChangeVisibleTextEditors(() => {
-      reconcile();
-      scheduleGuidesUpdate(0);
-    }),
-    vscode.window.onDidChangeActiveTextEditor(updateContextKey),
-    vscode.window.onDidChangeTextEditorVisibleRanges(() => scheduleGuidesUpdate()),
-    vscode.window.onDidChangeTextEditorSelection(() => scheduleGuidesUpdate()),
-    vscode.workspace.onDidChangeTextDocument(onDocumentChanged),
-    vscode.workspace.onDidCloseTextDocument((doc) => tracker.onDocumentClosed(doc)),
-    vscode.languages.onDidChangeDiagnostics(onDiagnosticsChanged),
-    vscode.workspace.onDidChangeConfiguration(onSettingsChanged),
-  ];
+    const reconcile = () => tracker.reconcileWithTabs();
+    return [
+        vscode.window.tabGroups.onDidChangeTabs(reconcile),
+        vscode.workspace.onDidOpenTextDocument(reconcile),
+        vscode.window.onDidChangeVisibleTextEditors(() => {
+            reconcile();
+            scheduleGuidesUpdate(0);
+        }),
+        vscode.window.onDidChangeActiveTextEditor(updateContextKey),
+        vscode.window.onDidChangeTextEditorVisibleRanges(() => scheduleGuidesUpdate()),
+        vscode.window.onDidChangeTextEditorSelection(() => scheduleGuidesUpdate()),
+        vscode.workspace.onDidChangeTextDocument(onDocumentChanged),
+        vscode.workspace.onDidCloseTextDocument((doc) => tracker.onDocumentClosed(doc)),
+        vscode.languages.onDidChangeDiagnostics(onDiagnosticsChanged),
+        vscode.workspace.onDidChangeConfiguration(onSettingsChanged),
+    ];
 }
 
 function logIntegrations() {
-  if (!hasSonarQube()) log(`SonarQube for IDE (${EXTENSIONS.sonarQube}) is not installed: code analysis is off.`);
+    if (!hasSonarQube()) log(`SonarQube for IDE (${EXTENSIONS.sonarQube}) is not installed: code analysis is off.`);
 }
 
 async function activate(context) {
-  const output = vscode.window.createOutputChannel(NAMES.outputChannel);
-  const diagnostics = vscode.languages.createDiagnosticCollection(NAMES.diagnosticCollection);
-  initLog(output);
-  initDiagnostics(diagnostics);
-  initGeneratedFiles(context.globalStorageUri);
-  context.subscriptions.push(output, diagnostics, initIndentGuides(context), ...registerCommands(), ...registerEvents(), ...registerIntellisense());
+    const output = vscode.window.createOutputChannel(NAMES.outputChannel);
+    const diagnostics = vscode.languages.createDiagnosticCollection(NAMES.diagnosticCollection);
+    initLog(output);
+    initDiagnostics(diagnostics);
+    initGeneratedFiles(context.globalStorageUri);
+    context.subscriptions.push(
+        output,
+        diagnostics,
+        initIndentGuides(context),
+        ...registerCommands(),
+        ...registerEvents(),
+        ...registerIntellisense(),
+    );
 
-  log(`Activated (v${extensionVersion()})`);
-  logIntegrations();
-  initHighlighting(context);
-  cleanStaleGeneratedFiles();
-  updateContextKey();
-  scheduleGuidesUpdate(0);
-  await tracker.reconcileWithTabs();
+    log(`Activated (v${extensionVersion()})`);
+    logIntegrations();
+    initHighlighting(context);
+    cleanStaleGeneratedFiles();
+    updateContextKey();
+    scheduleGuidesUpdate(0);
+    await tracker.reconcileWithTabs();
 }
 
 function deactivate() {
-  return tracker.shutdown();
+    return tracker.shutdown();
 }
 
 module.exports = {
-  activate,
-  deactivate,
-  // for tests
-  _internal: { tracked: registry.tracked, retired: registry.retired, reconcile: tracker.reconcileWithTabs, ensureGitExclude },
+    activate,
+    deactivate,
+    // for tests
+    _internal: {
+        tracked: registry.tracked,
+        retired: registry.retired,
+        reconcile: tracker.reconcileWithTabs,
+        ensureGitExclude,
+    },
 };

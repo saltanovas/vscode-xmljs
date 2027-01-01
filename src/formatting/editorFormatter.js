@@ -18,31 +18,33 @@ const { writeGeneratedJs } = require('../tracking/generatedFiles');
  * @returns {Promise<string>} the formatted text; the generated file is put back afterwards
  */
 async function formatInGeneratedJsEditor(t, xmlEditor, selection, js) {
-  const jsDoc = await vscode.workspace.openTextDocument(t.generatedUri);
-  const hadTab = !!findTab(t.generatedUri);
-  t.formatting = true;
-  try {
-    if (jsDoc.getText() !== js) await writeGeneratedJs(t, js);
-    await vscode.window.showTextDocument(jsDoc, {
-      viewColumn: xmlEditor.viewColumn,
-      preview: false,
-      preserveFocus: false,
-      selection: selection || undefined,
-    });
-    await vscode.commands.executeCommand(selection ? 'editor.action.formatSelection' : 'editor.action.formatDocument');
-    const formatted = jsDoc.getText();
-    await writeGeneratedJs(t, t.expectedJs);
-    const tab = !hadTab && findTab(t.generatedUri);
-    if (tab) await vscode.window.tabGroups.close(tab, true);
-    return formatted;
-  } finally {
-    t.formatting = false;
-    await vscode.window.showTextDocument(xmlEditor.document, {
-      viewColumn: xmlEditor.viewColumn,
-      preserveFocus: false,
-      selection: xmlEditor.selection,
-    });
-  }
+    const jsDoc = await vscode.workspace.openTextDocument(t.generatedUri);
+    const hadTab = !!findTab(t.generatedUri);
+    t.formatting = true;
+    try {
+        if (jsDoc.getText() !== js) await writeGeneratedJs(t, js);
+        await vscode.window.showTextDocument(jsDoc, {
+            viewColumn: xmlEditor.viewColumn,
+            preview: false,
+            preserveFocus: false,
+            selection: selection || undefined,
+        });
+        await vscode.commands.executeCommand(
+            selection ? 'editor.action.formatSelection' : 'editor.action.formatDocument',
+        );
+        const formatted = jsDoc.getText();
+        await writeGeneratedJs(t, t.expectedJs);
+        const tab = !hadTab && findTab(t.generatedUri);
+        if (tab) await vscode.window.tabGroups.close(tab, true);
+        return formatted;
+    } finally {
+        t.formatting = false;
+        await vscode.window.showTextDocument(xmlEditor.document, {
+            viewColumn: xmlEditor.viewColumn,
+            preserveFocus: false,
+            selection: xmlEditor.selection,
+        });
+    }
 }
 
 module.exports = { formatInGeneratedJsEditor };

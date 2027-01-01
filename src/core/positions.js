@@ -15,18 +15,18 @@
  * @param {number} xmlOffset
  */
 function generatedOffsetFor(generated, xmlOffset) {
-  const block = generated.blocks.findIndex((b) => xmlOffset >= b.start && xmlOffset <= b.end);
-  if (block < 0) return -1;
-  const { xmlOffset: offsets, xmlLength: lengths, blockOf } = generated;
-  let last = -1;
-  for (let i = 0; i < offsets.length; i++) {
-    if (blockOf[i] !== block) continue;
-    if (offsets[i] + lengths[i] > xmlOffset) return i; // the char at the offset, or the next one
-    last = i;
-  }
-  // After the block's last char (or a block without code).
-  if (last >= 0) return last + 1;
-  return -1;
+    const block = generated.blocks.findIndex((b) => xmlOffset >= b.start && xmlOffset <= b.end);
+    if (block < 0) return -1;
+    const { xmlOffset: offsets, xmlLength: lengths, blockOf } = generated;
+    let last = -1;
+    for (let i = 0; i < offsets.length; i++) {
+        if (blockOf[i] !== block) continue;
+        if (offsets[i] + lengths[i] > xmlOffset) return i; // the char at the offset, or the next one
+        last = i;
+    }
+    // After the block's last char (or a block without code).
+    if (last >= 0) return last + 1;
+    return -1;
 }
 
 /**
@@ -37,11 +37,12 @@ function generatedOffsetFor(generated, xmlOffset) {
  * @param {number} offset
  */
 function xmlOffsetFor(generated, offset) {
-  const { xmlOffset: offsets, xmlLength: lengths, blockOf } = generated;
-  if (offset < offsets.length && offsets[offset] >= 0) return offsets[offset];
-  const prev = offset - 1;
-  if (prev >= 0 && prev < offsets.length && offsets[prev] >= 0 && blockOf[prev] >= 0) return offsets[prev] + lengths[prev];
-  return -1;
+    const { xmlOffset: offsets, xmlLength: lengths, blockOf } = generated;
+    if (offset < offsets.length && offsets[offset] >= 0) return offsets[offset];
+    const prev = offset - 1;
+    if (prev >= 0 && prev < offsets.length && offsets[prev] >= 0 && blockOf[prev] >= 0)
+        return offsets[prev] + lengths[prev];
+    return -1;
 }
 
 module.exports = { generatedOffsetFor, xmlOffsetFor };
