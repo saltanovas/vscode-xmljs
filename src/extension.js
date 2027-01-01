@@ -16,6 +16,7 @@
  *   formatting/    Option+Shift+F: XML formatter + JavaScript formatter
  *   editor/        indent guides, the cursor-dependent tab size, JavaScript highlighting
  *   intellisense/  completion, hover, go to definition, ... answered on the generated JS
+ *   declarations/  scripts calling each other by name: declarations from every script's header
  *   git/           keeping generated files out of git
  */
 
@@ -33,6 +34,7 @@ const { initIndentGuides, scheduleGuidesUpdate } = require('./editor/indentGuide
 const { clearLayouts } = require('./editor/xmlLayout');
 const { initHighlighting, onHighlightingSettingsChanged } = require('./editor/highlighting');
 const { registerIntellisense } = require('./intellisense/providers');
+const { initScriptDeclarations, onScriptEdited, onDeclarationSettingsChanged } = require('./declarations/scriptIndex');
 const { ensureGitExclude } = require('./git/gitExclude');
 const { hasSonarQube } = require('./integrations');
 const { showGeneratedJs, showTrackedFiles, showLog, extensionVersion } = require('./commands');
@@ -56,6 +58,7 @@ function onDocumentChanged(event) {
     const doc = event.document;
     if (isXmlFile(doc)) {
         scheduleGuidesUpdate();
+        onScriptEdited(doc);
         if (detectionChanged(doc)) {
             updateContextKey();
             tracker.reconcileWithTabs();
@@ -78,6 +81,7 @@ async function onSettingsChanged(event) {
     }
     if (!ours) return;
     onHighlightingSettingsChanged(event);
+    onDeclarationSettingsChanged(event);
     resetDetections();
     updateContextKey();
     if (
@@ -126,6 +130,7 @@ async function activate(context) {
         ...registerCommands(),
         ...registerEvents(),
         ...registerIntellisense(),
+        ...initScriptDeclarations(),
     );
 
     log(`Activated (v${extensionVersion()})`);

@@ -168,7 +168,12 @@ fake.fastTimings();
     await closeTab();
     await unload(gen2);
     assert.ok(!fs.existsSync(gen2), 'deleted after unload');
-    assert.ok(!fs.existsSync(path.join(root, '.xmljs')), 'empty folders removed');
+    const left = fs.existsSync(path.join(root, '.xmljs')) ? fs.readdirSync(path.join(root, '.xmljs')).sort() : [];
+    assert.deepStrictEqual(
+        left,
+        ['jsconfig.json', 'scripts.d.ts'],
+        'empty folders removed; only the script declarations stay',
+    );
     await openTab(xmlDoc);
     const gen3 = current().generatedUri.fsPath;
     assert.ok(gen3 !== gen1 && gen3 !== gen2 && fs.existsSync(gen3), 'fresh version after unload');

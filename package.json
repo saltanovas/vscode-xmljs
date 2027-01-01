@@ -118,6 +118,11 @@
                     "default": true,
                     "markdownDescription": "IntelliSense inside scripts: completion, hover, parameter hints, go to definition, find references, rename and highlighting of the symbol under the cursor, all from VS Code's JavaScript support."
                 },
+                "xmljs.scriptDeclarations": {
+                    "type": "boolean",
+                    "default": true,
+                    "markdownDescription": "Lets scripts call each other by name, such as `Samples.Shop.SonarQubeCheck(basketId)`, with completion and parameter hints. Reads the header (name, label, parameters) of every script in `#xmljs.include#`, in each workspace folder."
+                },
                 "xmljs.diagnosticSources": {
                     "type": "array",
                     "items": {

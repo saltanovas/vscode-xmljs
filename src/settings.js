@@ -13,6 +13,7 @@ const DEFAULTS = {
     tags: DEFAULT_CDATA_TAGS,
     highlighting: true,
     intellisense: true,
+    scriptDeclarations: true,
     looseFiles: true,
     manageGitExclude: true,
     diagnosticSources: ['sonarqube', 'sonarlint'],

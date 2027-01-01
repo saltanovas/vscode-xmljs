@@ -12,6 +12,7 @@
 
 - JavaScript syntax highlighting inside CDATA, with comment toggling, bracket matching and auto-indent as in a `.js` file
 - `xmljs.highlighting` setting to turn the highlighting off
+- Scripts can call each other by name (`Samples.Shop.SonarQubeCheck(basketId)`) with completion, parameter hints and go to definition, from declarations of every script's header (`xmljs.scriptDeclarations`)
 - IntelliSense inside scripts: completion, hover, parameter hints, go to definition and type definition, find references, rename, and highlighting of the symbol under the cursor (`xmljs.intellisense`)
 - Formatting places embedded JavaScript on separate lines from the enclosing CDATA tags: `<script><![CDATA[a();]]></script>` becomes three lines (`xmljs.formatCodeOnOwnLines`)
 
